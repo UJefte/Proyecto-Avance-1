@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -90,7 +91,7 @@ public class PaseService {
 
     @Transactional(readOnly = true)
     public List<PaseResponse> listar() {
-        return paseRepo.findAll().stream().map(PaseResponse::from).toList();
+        return paseRepo.findAll(Sort.by("id")).stream().map(PaseResponse::from).toList();
     }
 
     @Transactional(readOnly = true)

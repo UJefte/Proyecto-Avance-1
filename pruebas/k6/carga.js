@@ -31,7 +31,7 @@ export function setup() {
   }
 
   const depto = http.post(`${BASE}/api/v1/departamentos`,
-    JSON.stringify({ numero: 'K6', torre: 'Z' }), JSON_H).json();
+    JSON.stringify({ numero: `K6-${Date.now()}`, torre: 'Z', capacidad: 10 }), JSON_H).json();
 
   const codigos = [];
   for (let i = 0; i < 10; i++) {

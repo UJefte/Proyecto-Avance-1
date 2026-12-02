@@ -15,4 +15,6 @@ public interface RegistroAccesoRepository extends JpaRepository<RegistroAcceso, 
     List<RegistroAcceso> findAllByOrderByFechaHoraDesc();
 
     long countByFechaHoraAfter(LocalDateTime desde);
+
+    List<RegistroAcceso> findTop6ByOrderByFechaHoraDesc();
 }

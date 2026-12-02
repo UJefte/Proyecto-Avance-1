@@ -10,6 +10,7 @@ import com.condominios.acceso.repository.DepartamentoRepository;
 import com.condominios.acceso.repository.ResidenteRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,12 @@ public class ResidenteService {
         }
         Departamento depto = departamentoRepo.findById(req.departamentoId())
                 .orElseThrow(() -> new RecursoNoEncontradoException("Departamento", req.departamentoId()));
+        // cada departamento tiene un limite de personas
+        long ocupados = residenteRepo.countByDepartamentoId(depto.getId());
+        if (ocupados >= depto.capacidadReal()) {
+            throw new ReglaNegocioException("El departamento " + depto.etiqueta() + " ya esta lleno ("
+                    + ocupados + " de " + depto.capacidadReal() + ")");
+        }
         Residente r = new Residente();
         r.setNombre(req.nombre());
         r.setCorreo(req.correo());
@@ -36,7 +43,7 @@ public class ResidenteService {
 
     @Transactional(readOnly = true)
     public List<ResidenteResponse> listar() {
-        return residenteRepo.findAll().stream().map(ResidenteResponse::from).toList();
+        return residenteRepo.findAll(Sort.by("id")).stream().map(ResidenteResponse::from).toList();
     }
 
     @Transactional(readOnly = true)

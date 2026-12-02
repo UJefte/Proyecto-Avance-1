@@ -25,4 +25,17 @@ public class Departamento {
     private String numero;
 
     private String torre;
+
+    /** Cuantos residentes caben como maximo. Si viene vacio se toma 4. */
+    private Integer capacidad;
+
+    public int capacidadReal() {
+        return capacidad == null ? CAPACIDAD_DEFAULT : capacidad;
+    }
+
+    public static final int CAPACIDAD_DEFAULT = 4;
+
+    public String etiqueta() {
+        return torre == null || torre.isBlank() ? numero : torre + "-" + numero;
+    }
 }

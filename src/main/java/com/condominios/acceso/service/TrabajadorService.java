@@ -6,6 +6,7 @@ import com.condominios.acceso.entity.Trabajador;
 import com.condominios.acceso.repository.TrabajadorRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,6 @@ public class TrabajadorService {
 
     @Transactional(readOnly = true)
     public List<TrabajadorResponse> listar() {
-        return repo.findAll().stream().map(TrabajadorResponse::from).toList();
+        return repo.findAll(Sort.by("id")).stream().map(TrabajadorResponse::from).toList();
     }
 }

@@ -2,41 +2,69 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head th:replace="~{fragmentos :: cabeza('Residentes')}"></head>
 <body>
-<aside th:replace="~{fragmentos :: menu('residentes')}"></aside>
-<main>
-    <h1>Residentes</h1>
-    <div th:replace="~{fragmentos :: avisos}"></div>
+<header th:replace="~{fragmentos :: menu('residentes')}"></header>
 
-    <form class="caja" method="post" th:action="@{/panel/residentes}">
-        <h2>Registrar residente</h2>
-        <div class="campos">
-        <label>Nombre <input name="nombre" required></label>
-        <label>Correo <input name="correo" type="email" required
-                         pattern="[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}" title="Ejemplo: nombre@dominio.com"></label>
-        <label>Departamento
-            <select name="departamentoId" required>
-                <option th:each="d : ${departamentos}" th:value="${d.id}"
-                        th:text="${d.torre != null ? d.torre + '-' + d.numero : d.numero}">A-101</option>
-            </select>
-        </label>
-        </div>
-        <button type="submit">Guardar</button>
-    </form>
+<div class="pagina">
+    <main>
+        <h1>Residentes</h1>
+        <div th:replace="~{fragmentos :: avisos}"></div>
 
-    <table>
-        <thead>
-        <tr><th>#</th><th>Nombre</th><th>Correo</th><th>Departamento</th></tr>
-        </thead>
-        <tbody>
-        <tr th:each="r : ${residentes}">
-            <td th:text="${r.id}">1</td>
-            <td th:text="${r.nombre}">Ana</td>
-            <td th:text="${r.correo}">ana@correo.com</td>
-            <td th:text="${r.departamento}">A-101</td>
-        </tr>
-        <tr th:if="${#lists.isEmpty(residentes)}"><td colspan="4">No hay residentes</td></tr>
-        </tbody>
-    </table>
-</main>
+        <table>
+            <thead>
+            <tr><th>Nombre</th><th>Correo</th><th>Departamento</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${residentes}">
+                <td th:text="${r.nombre}">Ana</td>
+                <td th:text="${r.correo}">ana@correo.com</td>
+                <td th:text="${r.departamento}">A-101</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(residentes)}"><td colspan="3" class="vacio">Aún no hay residentes. Regístralos desde el mostrador.</td></tr>
+            </tbody>
+        </table>
+
+        <!-- cuantas personas hay en cada departamento -->
+        <section class="bloque">
+            <h2>Departamentos</h2>
+            <div class="deptos">
+                <div class="depto" th:each="d : ${departamentos}" th:classappend="${d.lleno} ? 'lleno'">
+                    <span class="depto-nombre" th:text="${d.etiqueta}">A-101</span>
+                    <span class="barra-ocupacion">
+                        <span th:style="'width:' + ${d.ocupados * 100 / d.capacidad} + '%'"></span>
+                    </span>
+                    <span class="nota" th:text="${d.ocupados} + ' de ' + ${d.capacidad} + (${d.lleno} ? ' · lleno' : '')">1 de 4</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <aside class="mostrador">
+        <form method="post" th:action="@{/panel/residentes}">
+            <h2>Registrar residente</h2>
+            <label>Nombre <input name="nombre" required></label>
+            <label>Correo <input name="correo" type="email" required
+                                 pattern="[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}" title="Ejemplo: nombre@dominio.com"></label>
+            <label>Departamento
+                <select name="departamentoId" required>
+                    <option th:each="d : ${departamentos}" th:value="${d.id}" th:disabled="${d.lleno}"
+                            th:text="${d.etiqueta} + ' · ' + (${d.lleno} ? 'lleno' : ${d.capacidad - d.ocupados} + ' lugar' + (${d.capacidad - d.ocupados == 1} ? '' : 'es'))">A-101 · 3 lugares</option>
+                </select>
+            </label>
+            <button type="submit" class="champan">Registrar residente</button>
+        </form>
+
+        <hr>
+
+        <form method="post" th:action="@{/panel/departamentos}">
+            <h3>Nuevo departamento</h3>
+            <div class="campos-mini">
+                <label>Torre <input name="torre" required maxlength="4" placeholder="A"></label>
+                <label>Número <input name="numero" required maxlength="6" placeholder="301"></label>
+                <label>Capacidad <input name="capacidad" type="number" min="1" max="10" value="4" required></label>
+            </div>
+            <button type="submit">Dar de alta</button>
+        </form>
+    </aside>
+</div>
 </body>
 </html>

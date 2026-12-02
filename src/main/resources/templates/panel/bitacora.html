@@ -2,32 +2,44 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head th:replace="~{fragmentos :: cabeza('Bitácora')}"></head>
 <body>
-<aside th:replace="~{fragmentos :: menu('bitacora')}"></aside>
-<main>
-    <h1>Bitácora de accesos</h1>
+<header th:replace="~{fragmentos :: menu('bitacora')}"></header>
 
-    <p class="acciones">
-        <a class="boton" th:href="@{/api/v1/reportes/bitacora.pdf}">Descargar PDF</a>
-        <a class="boton claro" th:href="@{/api/v1/reportes/bitacora.xlsx}">Descargar Excel</a>
-    </p>
+<div class="pagina">
+    <main>
+        <h1>Bitácora de accesos</h1>
 
-    <table>
-        <thead>
-        <tr><th>Fecha y hora</th><th>Titular</th><th>Tipo</th><th>Movimiento</th><th>Resultado</th><th>Motivo</th></tr>
-        </thead>
-        <tbody>
-        <tr th:each="r : ${registros}">
-            <td th:text="${#temporals.format(r.fechaHora, 'dd/MM/yyyy HH:mm')}">24/11/2026 10:00</td>
-            <td th:text="${r.titular != null ? r.titular : '-'}">Ana</td>
-            <td th:text="${r.tipoPase != null ? #strings.capitalize(#strings.toLowerCase(r.tipoPase)) : '-'}">Residente</td>
-            <td th:text="${#strings.capitalize(#strings.toLowerCase(r.movimiento))}">Entrada</td>
-            <td><span th:class="${r.resultado.name() == 'PERMITIDO'} ? 'etiqueta verde' : 'etiqueta roja'"
-                      th:text="${r.resultado}">PERMITIDO</span></td>
-            <td th:text="${r.motivo}">Entrada registrada</td>
-        </tr>
-        <tr th:if="${#lists.isEmpty(registros)}"><td colspan="6">Todavía no hay accesos</td></tr>
-        </tbody>
-    </table>
-</main>
+        <table>
+            <thead>
+            <tr><th>Fecha y hora</th><th>Titular</th><th>Tipo</th><th>Movimiento</th><th>Resultado</th><th>Motivo</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${registros}">
+                <td th:text="${#temporals.format(r.fechaHora, 'dd/MM/yyyy HH:mm')}">01/12/2026 10:00</td>
+                <td th:text="${r.titular != null ? r.titular : '-'}">Ana</td>
+                <td th:text="${r.tipoPase != null ? #strings.capitalize(#strings.toLowerCase(r.tipoPase)) : '-'}">Residente</td>
+                <td th:text="${#strings.capitalize(#strings.toLowerCase(r.movimiento))}">Entrada</td>
+                <td><span th:class="${r.resultado.name() == 'PERMITIDO'} ? 'etiqueta verde' : 'etiqueta roja'"
+                          th:text="${r.resultado.name() == 'PERMITIDO'} ? 'Permitido' : 'Denegado'">Permitido</span></td>
+                <td th:text="${r.motivo}">Entrada registrada</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(registros)}"><td colspan="6" class="vacio">Todavía no hay accesos.</td></tr>
+            </tbody>
+        </table>
+    </main>
+
+    <aside class="mostrador">
+        <h2>Resumen</h2>
+        <div class="conteo">
+            <span><strong th:text="${#lists.size(registros)}">0</strong> escaneos</span>
+            <span><strong th:text="${#lists.size(registros.?[resultado.name() == 'PERMITIDO'])}">0</strong> permitidos</span>
+            <span><strong th:text="${#lists.size(registros.?[resultado.name() == 'DENEGADO'])}">0</strong> denegados</span>
+        </div>
+        <hr>
+        <h3>Descargar reporte</h3>
+        <p>Toda la bitácora en un archivo para imprimir o compartir.</p>
+        <a class="boton champan" th:href="@{/api/v1/reportes/bitacora.pdf}">Descargar PDF</a>
+        <a class="boton" th:href="@{/api/v1/reportes/bitacora.xlsx}">Descargar Excel</a>
+    </aside>
+</div>
 </body>
 </html>

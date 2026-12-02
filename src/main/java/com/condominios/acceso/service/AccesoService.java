@@ -85,6 +85,12 @@ public class AccesoService {
         return registroRepo.findAllByOrderByFechaHoraDesc().stream().map(AccesoResponse::from).toList();
     }
 
+    // los ultimos movimientos para el inicio del panel
+    @Transactional(readOnly = true)
+    public List<AccesoResponse> recientes() {
+        return registroRepo.findTop6ByOrderByFechaHoraDesc().stream().map(AccesoResponse::from).toList();
+    }
+
     // cuantos escaneos van en el dia (para el panel)
     @Transactional(readOnly = true)
     public long accesosDeHoy() {

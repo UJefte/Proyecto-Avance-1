@@ -185,7 +185,7 @@ Están en la carpeta `pruebas/`. Los reportes HTML se guardan en `pruebas/report
 
 ### Postman
 
-La colección `pruebas/postman/condominios.postman_collection.json` tiene 37 peticiones en 7 carpetas
+La colección `pruebas/postman/condominios.postman_collection.json` tiene 41 peticiones en 7 carpetas
 (salud, registro, pases, accesos, visita sin QR, errores, y fotos y reportes), cada una con sus tests.
 Se corre completa en orden porque cada petición guarda datos para la siguiente.
 

@@ -14,6 +14,7 @@ let yaSeLeyo = false;
 function abrirCamara() {
     yaSeLeyo = false;
     document.getElementById("resultado").hidden = true;
+    document.getElementById("esperando").hidden = false;
     document.getElementById("otro").hidden = true;
 
     // la camara solo funciona en https o en localhost
@@ -25,7 +26,11 @@ function abrirCamara() {
     // "environment" = camara de atras en el celular
     lector.start(
         { facingMode: "environment" },
-        { fps: 10, qrbox: 250 },
+        // el cuadro donde se busca el QR: 70% del lado mas chico del video
+        { fps: 10, qrbox: function (ancho, alto) {
+            const lado = Math.floor(Math.min(ancho, alto) * 0.7);
+            return { width: lado, height: lado };
+        } },
         cuandoSeLeeElQr,
         function () { /* cada cuadro sin QR, no hacemos nada */ }
     ).catch(function (error) {
@@ -70,6 +75,7 @@ function mandarAlServidor(codigo) {
 
 function mostrarResultado(datos) {
     const caja = document.getElementById("resultado");
+    document.getElementById("esperando").hidden = true;
     caja.hidden = false;
     caja.className = "resultado " + (datos.resultado === "PERMITIDO" ? "permitido" : "denegado");
 

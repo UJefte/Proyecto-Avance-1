@@ -1,6 +1,8 @@
 package com.condominios.acceso.web;
 
 import com.condominios.acceso.dto.AccesoResponse;
+import com.condominios.acceso.dto.DepartamentoRequest;
+import com.condominios.acceso.dto.DepartamentoResponse;
 import com.condominios.acceso.dto.ResidenteRequest;
 import com.condominios.acceso.dto.SolicitudResponse;
 import com.condominios.acceso.dto.VisitaSinQrRequest;
@@ -18,6 +20,7 @@ import com.condominios.acceso.service.TrabajadorService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import java.io.IOException;
+import java.util.List;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -56,7 +59,11 @@ public class PanelController {
         model.addAttribute("totalResidentes", residenteService.listar().size());
         model.addAttribute("pasesActivos", paseService.listar().stream().filter(p -> p.activo()).count());
         model.addAttribute("accesosHoy", accesoService.accesosDeHoy());
-        model.addAttribute("pendientes", solicitudService.listar(EstadoSolicitud.PENDIENTE).size());
+        List<SolicitudResponse> pendientes = solicitudService.listar(EstadoSolicitud.PENDIENTE);
+        model.addAttribute("pendientes", pendientes.size());
+        model.addAttribute("listaPendientes", pendientes);
+        model.addAttribute("recientes", accesoService.recientes());
+        model.addAttribute("totalDepartamentos", departamentoService.listar().size());
         return "panel/inicio";
     }
 
@@ -68,6 +75,25 @@ public class PanelController {
         // los departamentos salen de la base para escogerlos de una lista
         model.addAttribute("departamentos", departamentoService.listar());
         return "panel/residentes";
+    }
+
+    // alta de un departamento nuevo (torre, numero y cuantas personas caben)
+    @PostMapping("/panel/departamentos")
+    public String crearDepartamento(@RequestParam String torre, @RequestParam String numero,
+                                    @RequestParam Integer capacidad, RedirectAttributes flash) {
+        DepartamentoRequest req = new DepartamentoRequest(numero, torre, capacidad);
+        Set<ConstraintViolation<DepartamentoRequest>> errores = validator.validate(req);
+        if (!errores.isEmpty()) {
+            flash.addFlashAttribute("error", "La capacidad debe ser de 1 a 10 personas");
+            return "redirect:/panel/residentes";
+        }
+        try {
+            DepartamentoResponse d = departamentoService.crear(req);
+            flash.addFlashAttribute("ok", "Departamento " + d.etiqueta() + " dado de alta");
+        } catch (ReglaNegocioException e) {
+            flash.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/panel/residentes";
     }
 
     @PostMapping("/panel/residentes")

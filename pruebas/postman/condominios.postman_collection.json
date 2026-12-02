@@ -66,7 +66,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"numero\": \"{{$randomInt}}\",\n  \"torre\": \"C\"\n}",
+              "raw": "{\n  \"numero\": \"{{$timestamp}}\",\n  \"torre\": \"Z\",\n  \"capacidad\": 4\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1353,6 +1353,182 @@
               }
             }
           ]
+        },
+        {
+          "name": "Departamento para una sola persona",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"{{$timestamp}}\",\n  \"torre\": \"Y\",\n  \"capacidad\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/departamentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "departamentos"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Capacidad 1\", () => pm.expect(r.capacidad).to.eql(1));",
+                  "pm.collectionVariables.set(\"deptoChicoId\", r.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Primer residente entra al departamento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Primero\",\n  \"correo\": \"primero{{$timestamp}}@correo.com\",\n  \"departamentoId\": {{deptoChicoId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/residentes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "residentes"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Segundo residente: departamento lleno (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Segundo\",\n  \"correo\": \"segundo{{$timestamp}}@correo.com\",\n  \"departamentoId\": {{deptoChicoId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/residentes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "residentes"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Dice que esta lleno\", () => pm.expect(pm.response.json().mensaje).to.include(\"lleno\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Capacidad fuera de rango (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"999\",\n  \"torre\": \"Y\",\n  \"capacidad\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/departamentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "departamentos"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -1583,6 +1759,10 @@
     },
     {
       "key": "fotoUrl",
+      "value": ""
+    },
+    {
+      "key": "deptoChicoId",
       "value": ""
     }
   ]

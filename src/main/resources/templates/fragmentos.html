@@ -8,8 +8,8 @@
     <link rel="stylesheet" th:href="@{/css/estilos.css}">
 </head>
 <body>
-<!-- menu lateral con el nombre del condominio -->
-<aside th:fragment="menu(activo)" class="lateral">
+<!-- barra de arriba con el nombre del condominio y el menu -->
+<header th:fragment="menu(activo)" class="barra">
     <a class="marca" th:href="@{/panel}">
         <span class="marca-nombre">Jefté Grand</span>
         <span class="marca-sub">Acceso privado</span>
@@ -22,8 +22,7 @@
         <a th:href="@{/panel/visitas}" th:classappend="${activo == 'visitas'} ? 'activo'">Visitas</a>
         <a th:href="@{/panel/bitacora}" th:classappend="${activo == 'bitacora'} ? 'activo'">Bitácora</a>
     </nav>
-    <p class="lateral-pie">La tranquilidad de pertenecer.</p>
-</aside>
+</header>
 
 <div th:fragment="avisos">
     <p class="aviso ok" th:if="${ok}" th:text="${ok}"></p>
