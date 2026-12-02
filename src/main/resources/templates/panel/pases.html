@@ -36,7 +36,6 @@
     <aside class="mostrador">
         <form method="post" th:action="@{/panel/pases/residente}">
             <h2>Pase para residente</h2>
-            <p>Si ya tenía uno, el anterior deja de servir.</p>
             <select name="residenteId" required>
                 <option th:each="r : ${residentes}" th:value="${r.id}" th:text="${r.nombre + ' · ' + r.departamento}">Ana</option>
             </select>
@@ -47,7 +46,6 @@
 
         <form method="post" th:action="@{/panel/pases/trabajador}">
             <h3>Pase para trabajador</h3>
-            <p>Solo deja entrar dentro de su horario.</p>
             <select name="trabajadorId" required>
                 <option th:each="t : ${trabajadores}" th:value="${t.id}"
                         th:text="${t.nombre + ' · ' + t.puesto + ' (' + #temporals.format(t.horaInicio, 'HH:mm') + '-' + #temporals.format(t.horaFin, 'HH:mm') + ')'}">Pedro</option>

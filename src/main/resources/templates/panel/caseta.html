@@ -13,7 +13,6 @@
         <!-- la forma principal: escanear con la camara -->
         <a class="escanear-grande" th:href="@{/panel/escanear}">
             <span class="escanear-titulo">Escanear pase con la cámara</span>
-            <span class="nota">Webcam o celular. El sistema decide si entra o sale.</span>
         </a>
 
         <!-- respuesta del ultimo escaneo -->
@@ -45,7 +44,6 @@
     <aside class="mostrador">
         <form method="post" th:action="@{/panel/caseta/visita}" enctype="multipart/form-data">
             <h2>Llegó alguien sin pase</h2>
-            <p>Se le avisa al residente por correo para que lo apruebe.</p>
             <label>Nombre de la visita <input name="nombreVisitante" required></label>
             <label>Tipo
                 <select name="tipo">

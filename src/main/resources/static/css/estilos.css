@@ -102,7 +102,7 @@ h3 { font: 600 20px/1.25 var(--serif); margin: 0 0 8px; }
     border-radius: 4px;
     border-top: 2px solid var(--champan);
 }
-.mostrador h2, .mostrador h3 { color: var(--marfil); }
+.mostrador h2, .mostrador h3 { color: var(--marfil); margin-bottom: 16px; }
 .mostrador p { margin: 0 0 16px; font-size: 14px; }
 .mostrador a { color: var(--caliza); }
 .mostrador hr { border: 0; border-top: 1px solid var(--obsidiana-3); margin: 26px 0; }
@@ -219,7 +219,7 @@ td.botones button { margin: 0; padding: 7px 14px; }
 form.aprobar { display: inline-flex !important; gap: 6px; align-items: center; }
 form.aprobar select { width: auto; margin: 0; padding: 7px 8px; font-size: 13px; }
 .estancia { display: block; margin-top: 4px; }
-.estancias { list-style: none; margin: 16px 0 0; padding: 0; font-size: 13px; }
+.estancias { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; }
 .estancias li { display: flex; flex-direction: column; padding: 8px 0; border-top: 1px solid var(--obsidiana-3); }
 .estancias strong { color: var(--marfil); font-weight: 500; }
 

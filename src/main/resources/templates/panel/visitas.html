@@ -56,13 +56,7 @@
     </main>
 
     <aside class="mostrador">
-        <h2>¿Cómo funciona?</h2>
-        <ol class="pasos">
-            <li>Alguien llega a la caseta sin pase.</li>
-            <li>El guardia lo registra con su foto.</li>
-            <li>Al residente le llega un correo.</li>
-            <li>Al aprobar escoge cuánto tiempo se queda y se genera su pase QR.</li>
-        </ol>
+        <h2>Tipos de estancia</h2>
         <ul class="estancias">
             <li th:each="d : ${duraciones}"><strong th:text="${d.nombre}">Visita rápida</strong><span th:text="${d.descripcion}">1 hora, una sola entrada</span></li>
         </ul>
