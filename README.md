@@ -14,9 +14,11 @@ trabajadores y visitas de un condominio con pases QR.
   (únicos o recurrentes, con vigencia y días permitidos).
 - Regresa la **imagen PNG del QR** de cada pase (ZXing).
 - El guardia escanea el QR **con la cámara** (webcam o celular, en JavaScript), escribiendo el código o subiendo **la foto del QR**, y el sistema registra la **entrada o salida** (PERMITIDO / DENEGADO + motivo).
-- Visitas sin QR: el guardia las registra **con foto** (se guarda en la carpeta `imagenes`) y el residente aprueba o rechaza. Al aprobar se genera un pase de un solo uso.
+- Visitas sin QR: el guardia las registra **con foto** (se guarda en la carpeta `imagenes`) y el residente aprueba o rechaza. Al aprobar escoge el **tipo de estancia** (visita rápida 1 h con una entrada, visita normal 4 h o todo el día 12 h entrando y saliendo) y se genera su pase.
 - **Correo al residente** (plantilla HTML) cuando llega una visita sin QR y cuando su visita entra con su pase.
 - **Reportes de la bitácora en PDF y Excel.**
+- **Capacidad por departamento**: no deja registrar más residentes de los que caben.
+- **Tablas de catálogo** en la base (tipos de estancia de las visitas), que se cargan solas al arrancar.
 - Bitácora de accesos.
 - **Panel web** (Thymeleaf) con inicio, residentes, pases QR, caseta del guardia, visitas y bitácora.
 
@@ -72,8 +74,10 @@ erDiagram
     VISITA ||--o{ SOLICITUD_VISITA : "llega sin QR"
     RESIDENTE ||--o{ SOLICITUD_VISITA : resuelve
     SOLICITUD_VISITA |o--o| PASE_QR : "al aprobar"
+    DURACION_VISITA ||--o{ SOLICITUD_VISITA : "tipo de estancia"
 
-    DEPARTAMENTO { long id string numero string torre }
+    DEPARTAMENTO { long id string numero string torre int capacidad }
+    DURACION_VISITA { long id string nombre int horas bool entradasIlimitadas }
     RESIDENTE { long id string nombre string correo }
     TRABAJADOR { long id string nombre string puesto time horaInicio time horaFin }
     VISITA { long id string nombre string correo enum tipo string fotoUrl }
@@ -177,7 +181,8 @@ Todos empiezan con `/api/v1`. La lista completa con ejemplos está en Swagger.
 | POST | `/archivos/fotos` | Sube la foto de una visita (form-data, campo `foto`) |
 | GET | `/reportes/bitacora.pdf` | Bitácora en PDF |
 | GET | `/reportes/bitacora.xlsx` | Bitácora en Excel |
-| PUT | `/solicitudes/{id}/resolver` | Residente aprueba o rechaza (`{"aprobada": true}`) |
+| PUT | `/solicitudes/{id}/resolver` | Residente aprueba o rechaza (`{"aprobada": true, "duracionId": 2}`) |
+| GET | `/catalogos/duraciones` | Tipos de estancia (catálogo) |
 
 ## Pruebas
 
@@ -185,7 +190,7 @@ Están en la carpeta `pruebas/`. Los reportes HTML se guardan en `pruebas/report
 
 ### Postman
 
-La colección `pruebas/postman/condominios.postman_collection.json` tiene 41 peticiones en 7 carpetas
+La colección `pruebas/postman/condominios.postman_collection.json` tiene 44 peticiones en 7 carpetas
 (salud, registro, pases, accesos, visita sin QR, errores, y fotos y reportes), cada una con sus tests.
 Se corre completa en orden porque cada petición guarda datos para la siguiente.
 
@@ -228,6 +233,4 @@ pruebas/
 
 ## Pendiente
 
-Login con JWT y roles, tablas de catálogo, correo al residente, reportes PDF/Excel de la bitácora,
-almacén de archivos (fotos de identificación), idempotencia, webhook,
-tarea programada y consumo de un servicio externo.
+Login con JWT y roles, idempotencia, webhook, tarea programada, consumo de un servicio externo y despliegue en Railway.

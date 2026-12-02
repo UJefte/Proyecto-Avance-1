@@ -2,6 +2,7 @@ package com.condominios.acceso.service;
 
 import com.condominios.acceso.dto.SolicitudResponse;
 import com.condominios.acceso.dto.VisitaSinQrRequest;
+import com.condominios.acceso.entity.DuracionVisita;
 import com.condominios.acceso.entity.EstadoSolicitud;
 import com.condominios.acceso.entity.Residente;
 import com.condominios.acceso.entity.SolicitudVisita;
@@ -22,13 +23,12 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class SolicitudService {
 
-    private static final int HORAS_VIGENCIA_PASE_TEMPORAL = 2;
-
     private final SolicitudVisitaRepository solicitudRepo;
     private final ResidenteRepository residenteRepo;
     private final VisitaRepository visitaRepo;
     private final PaseService paseService;
     private final NotificacionService notificacionService;
+    private final CatalogoService catalogoService;
 
     @Transactional
     public SolicitudResponse crear(VisitaSinQrRequest req) {
@@ -63,7 +63,7 @@ public class SolicitudService {
     }
 
     @Transactional
-    public SolicitudResponse resolver(Long id, boolean aprobada) {
+    public SolicitudResponse resolver(Long id, boolean aprobada, Long duracionId) {
         SolicitudVisita s = solicitudRepo.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Solicitud", id));
         if (s.getEstado() != EstadoSolicitud.PENDIENTE) {
@@ -72,7 +72,10 @@ public class SolicitudService {
         s.setResueltaEn(LocalDateTime.now());
         if (aprobada) {
             s.setEstado(EstadoSolicitud.APROBADA);
-            s.setPase(paseService.crearPaseTemporal(s.getVisita(), HORAS_VIGENCIA_PASE_TEMPORAL));
+            // el residente escoge cuanto tiempo se queda la visita
+            DuracionVisita duracion = catalogoService.duracionOPorDefecto(duracionId);
+            s.setDuracion(duracion);
+            s.setPase(paseService.crearPaseTemporal(s.getVisita(), duracion));
         } else {
             s.setEstado(EstadoSolicitud.RECHAZADA);
         }

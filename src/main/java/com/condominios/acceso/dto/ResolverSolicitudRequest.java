@@ -2,5 +2,6 @@ package com.condominios.acceso.dto;
 
 import jakarta.validation.constraints.NotNull;
 
-public record ResolverSolicitudRequest(@NotNull Boolean aprobada) {
+/** duracionId es opcional: si no se manda, se usa la visita rapida. */
+public record ResolverSolicitudRequest(@NotNull Boolean aprobada, Long duracionId) {
 }

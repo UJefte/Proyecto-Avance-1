@@ -1057,6 +1057,41 @@
           ]
         },
         {
+          "name": "Tipos de estancia (catalogo)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/catalogos/duraciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "catalogos",
+                "duraciones"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test(\"Hay 3 tipos de estancia\", () => pm.expect(lista.length).to.eql(3));",
+                  "const normal = lista.find(d => d.nombre === \"Visita normal\");",
+                  "pm.test(\"Visita normal permite entrar y salir\", () => pm.expect(normal.entradasIlimitadas).to.eql(true));",
+                  "pm.collectionVariables.set(\"duracionNormalId\", normal.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Residente aprueba",
           "request": {
             "method": "PUT",
@@ -1081,7 +1116,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"aprobada\": true\n}",
+              "raw": "{\n  \"aprobada\": true,\n  \"duracionId\": {{duracionNormalId}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1099,7 +1134,8 @@
                   "const r = pm.response.json();",
                   "pm.collectionVariables.set(\"codigoTemporal\", r.codigoPase);",
                   "pm.test(\"Queda APROBADA\", () => pm.expect(r.estado).to.eql(\"APROBADA\"));",
-                  "pm.test(\"Se genero pase\", () => pm.expect(r.codigoPase).to.be.a(\"string\"));"
+                  "pm.test(\"Se genero pase\", () => pm.expect(r.codigoPase).to.be.a(\"string\"));",
+                  "pm.test(\"Con estancia Visita normal\", () => pm.expect(r.estancia).to.eql(\"Visita normal\"));"
                 ]
               }
             }
@@ -1152,6 +1188,99 @@
         },
         {
           "name": "Repartidor entra con su pase temporal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accesos/validar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accesos",
+                "validar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{codigoTemporal}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Resultado PERMITIDO\", () => pm.expect(r.resultado).to.eql(\"PERMITIDO\"));",
+                  "pm.test(\"Movimiento ENTRADA\", () => pm.expect(r.movimiento).to.eql(\"ENTRADA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Repartidor sale",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accesos/validar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accesos",
+                "validar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{codigoTemporal}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Movimiento SALIDA\", () => pm.expect(r.movimiento).to.eql(\"SALIDA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Repartidor vuelve a entrar (visita normal)",
           "request": {
             "method": "POST",
             "header": [
@@ -1763,6 +1892,10 @@
     },
     {
       "key": "deptoChicoId",
+      "value": ""
+    },
+    {
+      "key": "duracionNormalId",
       "value": ""
     }
   ]

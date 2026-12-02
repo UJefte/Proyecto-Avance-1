@@ -62,10 +62,7 @@
                     <strong th:text="${s.visitante}">Laura</strong>
                     <span class="nota" th:text="'Viene a ver a ' + ${s.residente}">Viene a ver a Ana</span>
                 </span>
-                <form method="post" th:action="@{/panel/visitas/{id}/resolver(id=${s.id})}">
-                    <input type="hidden" name="aprobada" value="true">
-                    <button type="submit">Aprobar</button>
-                </form>
+                <a class="boton chico" th:href="@{/panel/visitas}">Revisar</a>
             </li>
             <li class="vacio" th:if="${pendientes == 0}">Nadie espera en la caseta.</li>
         </ul>

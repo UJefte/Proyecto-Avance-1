@@ -2,6 +2,7 @@ package com.condominios.acceso.service;
 
 import com.condominios.acceso.dto.PaseResponse;
 import com.condominios.acceso.dto.PaseVisitaRequest;
+import com.condominios.acceso.entity.DuracionVisita;
 import com.condominios.acceso.entity.PaseQR;
 import com.condominios.acceso.entity.Residente;
 import com.condominios.acceso.entity.TipoPase;
@@ -77,15 +78,16 @@ public class PaseService {
         return PaseResponse.from(paseRepo.save(pase));
     }
 
-    /** Pase de un solo uso para una visita aprobada en caseta. */
+    /** Pase para una visita aprobada en caseta. Dura segun el tipo de estancia. */
     @Transactional
-    public PaseQR crearPaseTemporal(Visita visita, int horasVigencia) {
+    public PaseQR crearPaseTemporal(Visita visita, DuracionVisita duracion) {
         PaseQR pase = nuevoPase(TipoPase.VISITA);
         pase.setVisita(visita);
         pase.setResidente(visita.getAnfitrion());
         pase.setVigenteDesde(LocalDateTime.now());
-        pase.setVigenteHasta(LocalDateTime.now().plusHours(horasVigencia));
-        pase.setUsosMaximos(1);
+        pase.setVigenteHasta(LocalDateTime.now().plusHours(duracion.getHoras()));
+        // visita rapida: una sola entrada. Las demas: entra y sale mientras este vigente
+        pase.setUsosMaximos(duracion.isEntradasIlimitadas() ? null : 1);
         return paseRepo.save(pase);
     }
 

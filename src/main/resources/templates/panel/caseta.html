@@ -35,7 +35,7 @@
             </form>
             <form class="caja" method="post" th:action="@{/panel/caseta/imagen}" enctype="multipart/form-data">
                 <h3>Subir foto del QR</h3>
-                <input name="imagen" type="file" accept="image/*" required>
+                <input name="imagen" type="file" accept="image/*" capture="environment" required>
                 <button type="submit">Validar</button>
             </form>
         </div>
@@ -59,7 +59,7 @@
                 </select>
             </label>
             <label>Motivo <input name="motivo" placeholder="Opcional"></label>
-            <label>Foto de la visita o su identificación <input name="foto" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <label>Foto de la visita o su identificación <input name="foto" type="file" accept="image/*" capture="environment"></label>
             <button type="submit" class="champan">Registrar y avisar</button>
         </form>
     </aside>

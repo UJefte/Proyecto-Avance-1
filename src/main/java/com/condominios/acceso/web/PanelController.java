@@ -12,6 +12,7 @@ import com.condominios.acceso.exception.RecursoNoEncontradoException;
 import com.condominios.acceso.exception.ReglaNegocioException;
 import com.condominios.acceso.service.AccesoService;
 import com.condominios.acceso.service.ArchivoService;
+import com.condominios.acceso.service.CatalogoService;
 import com.condominios.acceso.service.DepartamentoService;
 import com.condominios.acceso.service.PaseService;
 import com.condominios.acceso.service.ResidenteService;
@@ -48,6 +49,7 @@ public class PanelController {
     private final SolicitudService solicitudService;
     private final Validator validator;
     private final ArchivoService archivoService;
+    private final CatalogoService catalogoService;
 
     @GetMapping("/")
     public String raiz() {
@@ -205,15 +207,17 @@ public class PanelController {
     @GetMapping("/panel/visitas")
     public String visitas(Model model) {
         model.addAttribute("solicitudes", solicitudService.listar(null));
+        model.addAttribute("duraciones", catalogoService.duraciones());
         return "panel/visitas";
     }
 
     @PostMapping("/panel/visitas/{id}/resolver")
-    public String resolver(@PathVariable Long id, @RequestParam boolean aprobada, RedirectAttributes flash) {
+    public String resolver(@PathVariable Long id, @RequestParam boolean aprobada,
+                           @RequestParam(required = false) Long duracionId, RedirectAttributes flash) {
         try {
-            SolicitudResponse s = solicitudService.resolver(id, aprobada);
+            SolicitudResponse s = solicitudService.resolver(id, aprobada, duracionId);
             flash.addFlashAttribute("ok", aprobada
-                    ? s.visitante() + " puede pasar. Se generó un pase de un solo uso."
+                    ? s.visitante() + " puede pasar (" + s.estancia() + "). Se generó su pase QR."
                     : "Visita de " + s.visitante() + " rechazada.");
         } catch (ReglaNegocioException | RecursoNoEncontradoException e) {
             flash.addFlashAttribute("error", e.getMessage());

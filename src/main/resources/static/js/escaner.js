@@ -2,8 +2,7 @@
 // Usa la libreria html5-qrcode que esta en js/libs.
 
 const URL_VALIDAR = "/api/v1/accesos/validar";
-const PAGINA_LISTA = "/panel/bitacora";
-const SEGUNDOS_PARA_REGRESAR = 5;
+const SEGUNDOS_PARA_EL_SIGUIENTE = 4;
 
 const lector = new Html5Qrcode("lector");
 let yaSeLeyo = false;
@@ -11,10 +10,13 @@ let yaSeLeyo = false;
 
 // ---------- 1. Abrir la camara ----------
 
-function abrirCamara() {
+// dejarResultado = true cuando ya se escaneo a alguien y queremos seguir viendo su resultado
+function abrirCamara(dejarResultado) {
     yaSeLeyo = false;
-    document.getElementById("resultado").hidden = true;
-    document.getElementById("esperando").hidden = false;
+    if (!dejarResultado) {
+        document.getElementById("resultado").hidden = true;
+        document.getElementById("esperando").hidden = false;
+    }
     document.getElementById("otro").hidden = true;
 
     // la camara solo funciona en https o en localhost
@@ -71,7 +73,9 @@ function mandarAlServidor(codigo) {
 }
 
 
-// ---------- 4. Mostrar la respuesta y regresar a la lista ----------
+// ---------- 4. Mostrar la respuesta y dejar lista la camara para el siguiente ----------
+
+let reloj = null;
 
 function mostrarResultado(datos) {
     const caja = document.getElementById("resultado");
@@ -85,23 +89,26 @@ function mostrarResultado(datos) {
     document.getElementById("res-detalle").textContent = datos.motivo;
     document.getElementById("otro").hidden = false;
 
-    // cuenta regresiva y luego a la bitacora
-    let faltan = SEGUNDOS_PARA_REGRESAR;
+    // cuenta regresiva y la camara se vuelve a abrir sola (nos quedamos en la caseta)
+    let faltan = SEGUNDOS_PARA_EL_SIGUIENTE;
     const texto = document.getElementById("res-regreso");
-    texto.textContent = "Regresando a la bitácora en " + faltan + "...";
-    const reloj = setInterval(function () {
+    texto.textContent = "Listo para el siguiente en " + faltan + "...";
+    clearInterval(reloj);
+    reloj = setInterval(function () {
         faltan--;
-        texto.textContent = "Regresando a la bitácora en " + faltan + "...";
+        texto.textContent = "Listo para el siguiente en " + faltan + "...";
         if (faltan <= 0) {
             clearInterval(reloj);
-            window.location.href = PAGINA_LISTA;
+            texto.textContent = "Cámara lista. Escanea el siguiente pase.";
+            abrirCamara(true);
         }
     }, 1000);
 
-    // si quiere escanear otro, se cancela el regreso
+    // si no quiere esperar, el boton abre la camara de una vez
     document.getElementById("otro").onclick = function () {
         clearInterval(reloj);
-        abrirCamara();
+        texto.textContent = "Cámara lista. Escanea el siguiente pase.";
+        abrirCamara(true);
     };
 }
 
@@ -113,5 +120,5 @@ function mostrarAviso(mensaje) {
 
 
 // al cargar la pagina se abre la camara
-document.getElementById("otro").onclick = abrirCamara;
-abrirCamara();
+document.getElementById("otro").onclick = function () { abrirCamara(false); };
+abrirCamara(false);

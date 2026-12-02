@@ -30,6 +30,6 @@ public class SolicitudController {
     /** El residente aprueba o rechaza la visita que espera en caseta. */
     @PutMapping("/{id}/resolver")
     public SolicitudResponse resolver(@PathVariable Long id, @Valid @RequestBody ResolverSolicitudRequest req) {
-        return service.resolver(id, req.aprobada());
+        return service.resolver(id, req.aprobada(), req.duracionId());
     }
 }

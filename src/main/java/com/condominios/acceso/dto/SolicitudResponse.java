@@ -17,7 +17,8 @@ public record SolicitudResponse(
         LocalDateTime resueltaEn,
         String codigoPase,
         String fotoUrl,
-        Long paseId) {
+        Long paseId,
+        String estancia) {
 
     public static SolicitudResponse from(SolicitudVisita s) {
         return new SolicitudResponse(
@@ -32,6 +33,7 @@ public record SolicitudResponse(
                 s.getResueltaEn(),
                 s.getPase() != null ? s.getPase().getCodigo() : null,
                 s.getVisita().getFotoUrl(),
-                s.getPase() != null ? s.getPase().getId() : null);
+                s.getPase() != null ? s.getPase().getId() : null,
+                s.getDuracion() != null ? s.getDuracion().getNombre() : null);
     }
 }

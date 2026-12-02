@@ -149,7 +149,7 @@ h3 { font: 600 20px/1.25 var(--serif); margin: 0 0 8px; }
 .pendientes strong { color: var(--marfil); font-weight: 500; }
 .pendientes span { display: flex; flex-direction: column; }
 .pendientes .vacio { padding: 6px 0; grid-template-columns: 1fr; }
-.pendientes button { width: auto; margin: 0; padding: 6px 12px; }
+.pendientes button, .pendientes a.boton { width: auto; margin: 0; padding: 6px 12px; }
 .pendientes img.foto { width: 40px; height: 40px; }
 
 .pasos { margin: 12px 0 0; padding-left: 20px; font-size: 14px; }
@@ -216,6 +216,12 @@ img.foto { width: 56px; height: 56px; object-fit: cover; display: block; border-
 td.botones { white-space: nowrap; }
 td.botones form { display: inline-block; margin-right: 6px; }
 td.botones button { margin: 0; padding: 7px 14px; }
+form.aprobar { display: inline-flex !important; gap: 6px; align-items: center; }
+form.aprobar select { width: auto; margin: 0; padding: 7px 8px; font-size: 13px; }
+.estancia { display: block; margin-top: 4px; }
+.estancias { list-style: none; margin: 16px 0 0; padding: 0; font-size: 13px; }
+.estancias li { display: flex; flex-direction: column; padding: 8px 0; border-top: 1px solid var(--obsidiana-3); }
+.estancias strong { color: var(--marfil); font-weight: 500; }
 
 .etiqueta { display: inline-block; padding: 2px 10px; font-size: 12px; font-weight: 500; border-radius: 999px; border: 1px solid; }
 .verde { color: var(--autorizado); border-color: #b5cbbe; background: #eef4f0; }

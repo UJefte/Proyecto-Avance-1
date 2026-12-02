@@ -46,6 +46,11 @@ public class SolicitudVisita {
 
     private LocalDateTime resueltaEn;
 
+    /** Tipo de estancia que escogio el residente al aprobar. */
+    @ManyToOne
+    @JoinColumn(name = "duracion_id")
+    private DuracionVisita duracion;
+
     /** Pase temporal generado al aprobar. */
     @ManyToOne
     @JoinColumn(name = "pase_id")
