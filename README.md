@@ -1,26 +1,75 @@
-# Control de acceso con QR para condominios
+# Jefté Grand — Control de acceso con QR para condominios
 
-Proyecto final. API REST en **Spring Boot** para controlar la entrada y salida de residentes,
-trabajadores y visitas de un condominio con pases QR.
+Proyecto final de Web Services (prof. Victor Hugo Martínez Bravo).
 
-# Integrantes de BlackWatch 
--Aguirre Rivera Uriel Jefté
--Rivera Rodriguez Jesus Armando
+Sistema web para la caseta de un condominio: el guardia escanea el pase QR de cada persona con la
+cámara y el sistema dice si puede pasar o no, le avisa al residente por correo cuando llega su visita
+y guarda una bitácora de cada entrada y salida. Es una API REST en **Spring Boot** con un panel web,
+base de datos **PostgreSQL**, todo en **Docker** y desplegado en **Railway**.
+
+## Integrantes (BlackWatch)
+
+- Aguirre Rivera Uriel Jefté
+- Rivera Rodríguez Jesús Armando
+
+## Versión en línea
+
+| Qué | Dirección |
+|---|---|
+| Panel web | https://proyecto-avance-1-production.up.railway.app |
+| Swagger (API) | https://proyecto-avance-1-production.up.railway.app/swagger-ui.html |
+| Buzón de correos de prueba (Mailpit) | https://mailpit-production-4d36f90b.up.railway.app |
 
 ## Qué hace
 
-- Registra departamentos, residentes y trabajadores (con horario permitido).
-- Genera un pase QR para cada residente y trabajador, y pases temporales para visitas
-  (únicos o recurrentes, con vigencia y días permitidos).
-- Regresa la **imagen PNG del QR** de cada pase (ZXing).
-- El guardia escanea el QR **con la cámara** (webcam o celular, en JavaScript), escribiendo el código o subiendo **la foto del QR**, y el sistema registra la **entrada o salida** (PERMITIDO / DENEGADO + motivo).
-- Visitas sin QR: el guardia las registra **con foto** (se guarda en la carpeta `imagenes`) y el residente aprueba o rechaza. Al aprobar escoge el **tipo de estancia** (visita rápida 1 h con una entrada, visita normal 4 h o todo el día 12 h entrando y saliendo) y se genera su pase.
-- **Correo al residente** (plantilla HTML) cuando llega una visita sin QR y cuando su visita entra con su pase.
-- **Reportes de la bitácora en PDF y Excel.**
+**Quién lo usa:** el guardia de la caseta, la administración del condominio y los residentes (que reciben correos).
+
+### Pases QR
+
+- Registra departamentos, residentes y trabajadores (con su horario permitido).
+- Genera un pase QR para cada residente y trabajador, y pases temporales para visitas.
+- El QR solo lleva un **código al azar** (UUID), no datos personales. Las reglas se revisan en el servidor.
+- Regresa la **imagen PNG del QR** de cada pase (ZXing). Al crear un pase nuevo, el anterior se desactiva solo.
+
+### Caseta
+
+- El guardia escanea el QR **con la cámara** del celular o la webcam (JavaScript, html5-qrcode), escribiendo el
+  código o subiendo **una foto del QR**. Después de cada escaneo la cámara se vuelve a abrir para el siguiente.
+- El sistema responde **PERMITIDO o DENEGADO con el motivo**:
+  - código que no existe o pase desactivado,
+  - pase vencido o que todavía no empieza,
+  - pase agotado (ya usó todas sus entradas),
+  - día no permitido,
+  - trabajador fuera de su horario.
+- Si la persona ya estaba adentro, el siguiente escaneo cuenta como **salida**.
+
+### Visitas sin pase
+
+- El guardia registra a quien llega sin QR (visita, proveedor o repartidor) **con foto** tomada con la cámara.
+  La foto se guarda en la carpeta `imagenes` y en la base solo queda su ruta.
+- Al residente le llega un **correo con plantilla HTML** y la foto de quien lo busca.
+- Al aprobar se escoge el **tipo de estancia** (catálogo en la base) y se genera un pase temporal:
+
+  | Estancia | Duración | Entradas |
+  |---|---|---|
+  | Visita rápida | 1 hora | Una sola |
+  | Visita normal | 4 horas | Entra y sale las veces que quiera |
+  | Todo el día | 12 horas | Entra y sale las veces que quiera |
+
+- Cuando la visita entra, el residente recibe otro correo.
+
+### Administración
+
 - **Capacidad por departamento**: no deja registrar más residentes de los que caben.
-- **Tablas de catálogo** en la base (tipos de estancia de las visitas), que se cargan solas al arrancar.
-- Bitácora de accesos.
-- **Panel web** (Thymeleaf) con inicio, residentes, pases QR, caseta del guardia, visitas y bitácora.
+- **Bitácora** de todos los intentos de acceso, permitidos o no.
+- **Reportes de la bitácora en PDF (OpenPDF) y Excel (Apache POI).**
+- **Panel web** (Thymeleaf) con inicio, residentes, pases QR, caseta, escáner, visitas y bitácora.
+- Validaciones con mensajes claros (por ejemplo, correo con dominio) y errores 400, 404 y 409 en la API.
+
+### Tecnologías
+
+Java 17, Spring Boot 3, Spring Data JPA, PostgreSQL 16, Thymeleaf, ZXing, html5-qrcode, Spring Mail,
+OpenPDF, Apache POI, springdoc (Swagger), Docker, Railway, Postman/newman y K6.
 
 ## Diagramas
 
@@ -96,7 +145,8 @@ Solo necesitas Docker Desktop abierto.
 docker compose up --build
 ```
 
-Esto levanta Postgres, el API y **Mailpit** (buzón de correo de prueba). Al arrancar se cargan datos de ejemplo (3 departamentos, 2 residentes y 1 trabajador con sus pases).
+Esto levanta Postgres, el API y **Mailpit** (buzón de correo de prueba). Con la base vacía se cargan datos de ejemplo:
+6 departamentos, 5 residentes, 3 trabajadores con sus pases, los 3 tipos de estancia y una visita con su pase.
 
 - Panel web: http://localhost:8080/panel
 - Correos que manda el sistema: http://localhost:8025
@@ -143,19 +193,36 @@ se puede abrir `chrome://flags`, buscar **Insecure origins treated as secure** y
 
 ## Despliegue en Railway
 
-1. Entra a [railway.app](https://railway.app) con tu cuenta de GitHub.
-2. **New Project → Deploy from GitHub repo** y elige este repositorio. Railway detecta el `Dockerfile` solo.
-3. En el mismo proyecto: **+ New → Database → PostgreSQL**.
-4. En el servicio del API, pestaña **Variables**, agrega:
+Está desplegado en Railway (links arriba). El proyecto tiene tres servicios: el **API** (desde este repositorio,
+con el mismo `Dockerfile`), **Postgres** y **mailpit** (imagen `axllent/mailpit`).
+
+Pasos para desplegarlo:
+
+1. Entra a [railway.com](https://railway.com) con tu cuenta de GitHub.
+2. **New Project → GitHub Repository** y elige este repositorio. Railway detecta el `Dockerfile` solo.
+3. En el mismo proyecto: **Add → Database → PostgreSQL**.
+4. **Add → Docker Image → `axllent/mailpit`**, con estas variables:
+   ```
+   MP_SMTP_BIND_ADDR=[::]:1025
+   MP_UI_BIND_ADDR=[::]:8025
+   PORT=8025
+   ```
+5. En el servicio del API, pestaña **Variables**:
    ```
    DB_URL=jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}
    DB_USER=${{Postgres.PGUSER}}
    DB_PASSWORD=${{Postgres.PGPASSWORD}}
+   CORREO_ACTIVO=true
+   MAIL_HOST=${{mailpit.RAILWAY_PRIVATE_DOMAIN}}
+   MAIL_PORT=1025
+   CARPETA_IMAGENES=/app/imagenes
+   URL_PANEL=https://${{RAILWAY_PUBLIC_DOMAIN}}
+   PORT=8080
    ```
-   (Si se usa Neon en lugar del Postgres de Railway, aquí van los datos de Neon con `?sslmode=require` al final de la URL).
-5. **Settings → Networking → Generate Domain** para tener la URL pública.
-6. Revisar que responda: `https://TU-APP.up.railway.app/actuator/health`.
+6. **Settings → Networking → Generate Domain** en el API (puerto 8080) y en mailpit (puerto 8025).
+7. Revisar que responda: `https://TU-APP.up.railway.app/actuator/health`.
 
+Las contraseñas no están en el código: el API las toma de las variables que apuntan a los otros servicios.
 Cada `git push` a `main` vuelve a desplegar.
 
 ## Endpoints
@@ -201,6 +268,7 @@ Se corre completa en orden porque cada petición guarda datos para la siguiente.
   npm install
   npm run postman
   ```
+- Contra la versión en línea: entorno `railway` en Postman, o `npm run postman:railway`.
 
 ### K6 (carga)
 
@@ -210,8 +278,10 @@ Simula hasta 50 guardias escaneando QR al mismo tiempo durante 80 segundos.
 winget install k6
 cd pruebas
 k6 run k6/carga.js
-k6 run -e BASE_URL=https://TU-APP.up.railway.app k6/carga.js
+k6 run -e BASE_URL=https://proyecto-avance-1-production.up.railway.app k6/carga.js
 ```
+
+Las dos pruebas crean datos de prueba (departamentos, residentes y accesos) en la base contra la que se corren.
 
 ## Estructura
 
@@ -231,6 +301,9 @@ pruebas/
 └── reportes     # reportes HTML generados
 ```
 
-## Pendiente
+## Siguiente fase
 
-Login con JWT y roles, idempotencia, webhook, tarea programada, consumo de un servicio externo y despliegue en Railway.
+- Inicio de sesión con JWT y roles: el residente solo ve lo suyo, el guardia solo la caseta y la administración todo.
+- Vista del residente para aprobar sus visitas desde el celular.
+- Avisos por WhatsApp además del correo.
+- Reportes por fecha o por persona.
